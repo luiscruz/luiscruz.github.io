@@ -12,6 +12,7 @@
   <meta name="author" content="Luís Cruz" />
   <meta name="description" content="{% if page.summary or page.abstract %}{{ page.summary | append: page.abstract | strip_html | strip_newlines | truncate: 160 }}{% else %}{{ site.description }}{% endif %}">
   <link rel="canonical" href="{{ page.url | absolute_url }}" />
+  {% if page.layout == "publication" %}{% include citation_meta.html %}{% endif %}
   <meta property="og:title"
       content="{% if page.title %}
         {{ page.title | strip_html | strip_newlines | truncate: 160 }}

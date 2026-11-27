@@ -1,0 +1,60 @@
+{% comment %}
+  Highwire Press citation_* meta tags, read by Google Scholar and reference managers.
+  Authors may be "A, B and C" or BibTeX-style "Last, First and Last, First".
+{% endcomment %}
+<meta name="citation_title" content="{{ page.title | strip_html | escape }}">
+{%- assign and_parts = page.author | split: " and " -%}
+{%- assign last_part = and_parts | last -%}
+{%- if and_parts.size > 1 and last_part contains "," -%}
+  {%- assign authors = and_parts -%}
+{%- else -%}
+  {%- assign authors = page.author | replace: ", and ", ", " | replace: " and ", ", " | split: "," -%}
+{%- endif -%}
+{%- for a in authors %}
+{%- assign name = a | strip -%}
+{%- if name != "" %}
+<meta name="citation_author" content="{{ name | escape }}">
+{%- endif -%}
+{%- endfor %}
+{%- if page.year %}
+<meta name="citation_publication_date" content="{{ page.year }}">
+{%- endif -%}
+{%- if page.journal %}
+<meta name="citation_journal_title" content="{{ page.journal | strip_html | escape }}">
+{%- elsif page.booktitle %}
+<meta name="citation_conference_title" content="{{ page.booktitle | strip_html | escape }}">
+{%- endif -%}
+{%- if page.volume %}
+<meta name="citation_volume" content="{{ page.volume }}">
+{%- endif -%}
+{%- if page.number %}
+<meta name="citation_issue" content="{{ page.number }}">
+{%- endif -%}
+{%- if page.pages %}
+{%- assign pg = page.pages | replace: "--", "-" | replace: "–", "-" | split: "-" %}
+<meta name="citation_firstpage" content="{{ pg[0] | strip }}">
+{%- if pg.size > 1 %}
+<meta name="citation_lastpage" content="{{ pg[1] | strip }}">
+{%- endif -%}
+{%- endif -%}
+{%- if page.publisher %}
+<meta name="citation_publisher" content="{{ page.publisher | escape }}">
+{%- endif -%}
+{%- if page.doi %}
+<meta name="citation_doi" content="{{ page.doi }}">
+{%- endif -%}
+{%- if page.abstract %}
+<meta name="citation_abstract" content="{{ page.abstract | strip_html | strip_newlines | escape }}">
+{%- endif -%}
+{%- assign pdf_url = nil -%}
+{%- assign candidates = "" | split: "" | push: page.full-text | push: page.preprint | push: page.arxiv -%}
+{%- for c in candidates -%}
+  {%- if pdf_url == nil and c -%}
+    {%- assign c_down = c | downcase -%}
+    {%- if c_down contains ".pdf" -%}{%- assign pdf_url = c -%}{%- endif -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- if pdf_url %}
+<meta name="citation_pdf_url" content="{{ pdf_url | escape }}">
+{%- endif %}
+<meta name="citation_abstract_html_url" content="{{ page.url | absolute_url }}">
